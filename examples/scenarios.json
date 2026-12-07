@@ -201,5 +201,74 @@
       {"type": "tile", "tile_id": "permanent-tile", "reason": "storage_permanent_error",
        "storage_attempts": 1, "quota_charged": 0}
     ]
+  },
+  {
+    "name": "permanent-fault-disguised-503",
+    "title": "脚本永久故障沿用默认 HTTP 503：按脚本类型判 permanent 且不重试（与状态码含义不符也一样）",
+    "payload": {
+      "tiles": ["perm-503-mask"],
+      "seed": 20261207,
+      "concurrency": 1,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 1000,
+      "deadline_ms": 5000,
+      "retry_quota": 3,
+      "storage_fault": {"delay_ms": 2, "fail_times": 1, "fail_kind": "permanent"}
+    },
+    "checks": [
+      {"type": "summary", "ok": 0, "failed": 1},
+      {"type": "tile", "tile_id": "perm-503-mask", "status": "failed",
+       "reason": "storage_permanent_error", "failed_layer": "storage",
+       "query_attempts": 1, "storage_attempts": 1, "quota_charged": 0}
+    ]
+  },
+  {
+    "name": "transient-fault-disguised-404",
+    "title": "脚本临时故障伪装成 HTTP 404：按脚本类型判 transient 并重试，第 2 次成功",
+    "payload": {
+      "tiles": ["trans-404-mask"],
+      "seed": 20261208,
+      "concurrency": 1,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 1000,
+      "deadline_ms": 5000,
+      "retry_quota": 1,
+      "storage_fault": {
+        "sequence": [
+          {"outcome": "transient", "status": 404, "message": "temporary but status looks like missing"},
+          {"outcome": "ok", "delay_ms": 2}
+        ]
+      }
+    },
+    "checks": [
+      {"type": "summary", "ok": 1, "failed": 0},
+      {"type": "tile", "tile_id": "trans-404-mask", "status": "ok",
+       "query_attempts": 1, "storage_attempts": 2, "quota_charged": 1}
+    ]
+  },
+  {
+    "name": "seeded-jitter-replay",
+    "title": "固定 seed + 8 瓦片抖动脚本：全部成功且每笔存储实发 1 次（延时对照由 compare_backends.py 校验）",
+    "payload": {
+      "tiles": ["seed-r0", "seed-r1", "seed-r2", "seed-r3",
+                "seed-r4", "seed-r5", "seed-r6", "seed-r7"],
+      "seed": 20261209,
+      "concurrency": 8,
+      "storage_concurrency": 8,
+      "query_timeout_ms": 2000,
+      "storage_timeout_ms": 2000,
+      "deadline_ms": 10000,
+      "retry_quota": 0,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 5000,
+      "storage_fault": {"delay_ms": 15, "jitter_ms": 60}
+    },
+    "checks": [
+      {"type": "summary", "ok": 8, "failed": 0},
+      {"type": "aggregate", "field": "storage_attempts", "eq": 8},
+      {"type": "aggregate", "field": "quota_charged", "eq": 0}
+    ]
   }
 ]

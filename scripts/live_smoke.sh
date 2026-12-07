@@ -58,4 +58,25 @@ wait_health "http://127.0.0.1:$P3/healthz"
 "$PY" examples/drill_demo.py --base-url "http://127.0.0.1:$P3"
 
 echo
+echo "=========================================================="
+echo "Cross-backend comparison: same seeded replay + fault typing"
+echo "  HTTP drill : $P3 (-> storage-sim $P2)"
+echo "  Inproc drill: $P1"
+echo "=========================================================="
+"$PY" examples/compare_backends.py \
+  --http-url "http://127.0.0.1:$P3" \
+  --inproc-url "http://127.0.0.1:$P1" \
+  --storage-url "http://127.0.0.1:$P2"
+
+echo
+echo "=========================================================="
+echo "curl comparison examples (both backends + storage direct)"
+echo "=========================================================="
+HTTP_URL="http://127.0.0.1:$P3" INPROC_URL="http://127.0.0.1:$P1" \
+STORAGE_URL="http://127.0.0.1:$P2" PYTHON="$PY" \
+  bash examples/curl_backend_compare.sh > "$LOGDIR/curl-backend-compare.log" 2>&1
+echo "curl backend compare output -> $LOGDIR/curl-backend-compare.log"
+tail -n 5 "$LOGDIR/curl-backend-compare.log"
+
+echo
 echo "ALL LIVE SMOKE CHECKS PASSED"

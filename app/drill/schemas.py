@@ -162,6 +162,12 @@ class EventOut(BaseModel):
     attempt: int | None = None
     charged: int = 0
     detail: str = ""
+    # Resolved fault-script behaviour for dispatch events: the deterministic
+    # delay actually adopted for this (tile position, layer, attempt) and the
+    # script outcome type.  Lets replay tooling correlate drill events with the
+    # storage service's executed-attempt log.
+    delay_ms: float | None = None
+    outcome: str | None = None
 
 
 class TileResultOut(BaseModel):

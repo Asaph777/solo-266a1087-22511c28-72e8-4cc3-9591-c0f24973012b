@@ -32,6 +32,61 @@ OUTCOME_TIMEOUT = "timeout"
 VALID_OUTCOMES = {OUTCOME_OK, OUTCOME_TRANSIENT, OUTCOME_PERMANENT, OUTCOME_TIMEOUT}
 VALID_FAIL_KINDS = {OUTCOME_TRANSIENT, OUTCOME_PERMANENT, OUTCOME_TIMEOUT}
 
+# Stable layer tags used in the coordinate-keyed replay seed.  They are not the
+# human-facing layer names; they only namespace the deterministic RNG key.
+SEED_LAYER_QUERY = "query"
+SEED_LAYER_STORAGE = "storage"
+
+REPLAY_KEY_VERSION = "tile-drill-replay-v1"
+
+
+def coordinate_seed_key(
+    seed: int | str | None,
+    tile_position: int,
+    layer: str,
+    attempt_index: int,
+) -> str:
+    """Build the order-independent RNG key for one concrete attempt.
+
+    The key is the exact correlation identity used by the replay contract:
+    ``(batch seed, tile position inside the request tiles list, layer,
+    0-based attempt ordinal)``.  It never depends on coroutine scheduling or
+    on which tile happened to acquire a slot first, so the same coordinates
+    always resolve the same jitter even when concurrency ordering changes.
+    """
+    seed_part = "none" if seed is None else str(seed)
+    return (
+        f"{REPLAY_KEY_VERSION}|seed={seed_part}|pos={int(tile_position)}"
+        f"|layer={layer}|attempt={int(attempt_index)}"
+    )
+
+
+def coordinate_rng(
+    seed: int | str | None,
+    tile_position: int,
+    layer: str,
+    attempt_index: int,
+) -> random.Random:
+    """A fresh :class:`random.Random` seeded from the stable coordinate key."""
+    return random.Random(
+        coordinate_seed_key(seed, tile_position, layer, attempt_index)
+    )
+
+
+def resolve_attempt(
+    script: "FaultScript",
+    *,
+    seed: int | str | None,
+    tile_position: int,
+    layer: str,
+    attempt_index: int,
+) -> "AttemptSpec":
+    """Resolve one attempt with the deterministic coordinate-keyed RNG."""
+    return script.attempt(
+        attempt_index,
+        coordinate_rng(seed, tile_position, layer, attempt_index),
+    )
+
 
 def _non_negative_float(value: Any, default: float = 0.0) -> float:
     try:

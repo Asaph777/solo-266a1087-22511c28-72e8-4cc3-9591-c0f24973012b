@@ -38,8 +38,14 @@ from ..common.errors import (
     LayerTransientError,
     LayerTimeoutError,
 )
-from ..common.faults import FaultScript
-from .layers import QueryLayerSim, StorageLayerSim, TileJob
+from ..common.faults import (
+    SEED_LAYER_QUERY,
+    SEED_LAYER_STORAGE,
+    FaultScript,
+    coordinate_rng,
+    resolve_attempt,
+)
+from .layers import AttemptCorrelation, QueryLayerSim, StorageLayerSim, TileJob
 from .metrics import DrillMetrics
 from .slots import SlotCongested, SlotPool, SlotWaitTimeout
 
@@ -120,7 +126,9 @@ class DrillConfig:
 class _Run:
     job: TileJob
     cfg: DrillConfig
-    rng: random.Random
+    batch_id: str
+    seed: int
+    tile_position: int
     loop: asyncio.AbstractEventLoop
     start: float
     deadline: float
@@ -166,11 +174,19 @@ class DrillEngine:
         pool = SlotPool(cfg.storage_concurrency, metrics=metrics)
         self.last_pool = pool
         batch_gate = asyncio.Semaphore(max(1, cfg.batch_concurrency))
-        rng = random.Random(cfg.seed) if cfg.seed is not None else random.Random()
+
+        # Every batch gets a concrete replay seed: callers that pass ``seed``
+        # reproduce exactly; callers that omit it get a freshly minted seed
+        # echoed back in ``config.seed`` so the run itself is replayable.
+        if cfg.seed is None:
+            cfg.seed = random.Random().randrange(0, 2**31 - 1)
+        batch_seed = cfg.seed
 
         async def _one(index: int, job: TileJob) -> dict[str, Any]:
             async with batch_gate:
-                return await self._run_tile(batch_id, index, job, cfg, pool, rng)
+                return await self._run_tile(
+                    batch_id, index, job, cfg, pool, batch_seed
+                )
 
         results = await asyncio.gather(
             *[_one(i, job) for i, job in enumerate(jobs)]
@@ -206,14 +222,16 @@ class DrillEngine:
         job: TileJob,
         cfg: DrillConfig,
         pool: SlotPool,
-        rng: random.Random,
+        seed: int,
     ) -> dict[str, Any]:
         loop = asyncio.get_running_loop()
         start = loop.time()
         run = _Run(
             job=job,
             cfg=cfg,
-            rng=rng,
+            batch_id=batch_id,
+            seed=seed,
+            tile_position=index,
             loop=loop,
             start=start,
             deadline=start + max(1.0, cfg.deadline_ms) / 1000.0,
@@ -270,17 +288,34 @@ class DrillEngine:
             run.q_attempts = attempt_no
             self.metrics.query_dispatches += 1
             script = cfg.query_script_for(run.job)
+            attempt_index = attempt_no - 1
+            # Resolve the script behaviour from the stable coordinates
+            # (seed, batch position, layer, attempt ordinal).  A fresh RNG per
+            # attempt keeps jitter independent of concurrent dispatch order.
+            spec = resolve_attempt(
+                script,
+                seed=run.seed,
+                tile_position=run.tile_position,
+                layer=SEED_LAYER_QUERY,
+                attempt_index=attempt_index,
+            )
+            call_rng = coordinate_rng(
+                run.seed, run.tile_position, SEED_LAYER_QUERY, attempt_index
+            )
             self._event(
                 run, "query", "dispatch", attempt_no, charged=charged,
                 detail=f"查询服务层第 {attempt_no} 次发出"
                        f"{'（扣共享额度 1）' if charged else '（首次，不扣额度）'}"
-                       f"；本层超时上限 {cfg.query_timeout_ms:.0f}ms",
+                       f"；本层超时上限 {cfg.query_timeout_ms:.0f}ms"
+                       f"；脚本采用延时 {spec.delay_ms:.2f}ms、类型 {spec.outcome}",
+                delay_ms=spec.delay_ms,
+                outcome=spec.outcome,
             )
 
             budget_ms = min(cfg.query_timeout_ms, remaining_ms)
             race = await self._race_attempt(
                 lambda: self.query_layer.invoke(
-                    run.job, script, attempt_no - 1, run.rng
+                    run.job, script, attempt_index, call_rng
                 ),
                 budget_ms,
             )
@@ -390,17 +425,38 @@ class DrillEngine:
             self.metrics.storage_dispatches += 1
 
             script = cfg.storage_script_for(run.job)
+            attempt_index = attempt_no - 1
+            spec = resolve_attempt(
+                script,
+                seed=run.seed,
+                tile_position=run.tile_position,
+                layer=SEED_LAYER_STORAGE,
+                attempt_index=attempt_index,
+            )
+            call_rng = coordinate_rng(
+                run.seed, run.tile_position, SEED_LAYER_STORAGE, attempt_index
+            )
+            corr = AttemptCorrelation(
+                batch_id=run.batch_id,
+                seed=run.seed,
+                tile_position=run.tile_position,
+                tile_id=run.job.tile_id,
+            )
             self._event(
                 run, "storage", "dispatch", attempt_no, charged=charged,
                 detail=f"对象存储第 {attempt_no} 次读取 {run.job.storage_key()}"
                        f"{'（扣共享额度 1）' if charged else '（首次，不扣额度）'}"
-                       f"；本层超时上限 {cfg.storage_timeout_ms:.0f}ms",
+                       f"；本层超时上限 {cfg.storage_timeout_ms:.0f}ms"
+                       f"；脚本采用延时 {spec.delay_ms:.2f}ms、类型 {spec.outcome}"
+                       f"（坐标 pos={run.tile_position} attempt={attempt_no} seed={run.seed}）",
+                delay_ms=spec.delay_ms,
+                outcome=spec.outcome,
             )
 
             budget_ms = min(cfg.storage_timeout_ms, remaining_ms)
             race = await self._race_attempt(
                 lambda: self.storage_layer.invoke(
-                    run.job, script, attempt_no - 1, run.rng
+                    run.job, script, attempt_index, call_rng, corr
                 ),
                 budget_ms,
             )
@@ -506,6 +562,8 @@ class DrillEngine:
         *,
         charged: int = 0,
         detail: str = "",
+        delay_ms: float | None = None,
+        outcome: str | None = None,
     ) -> dict[str, Any]:
         event = {
             "t_ms": round((run.loop.time() - run.start) * 1000.0, 2),
@@ -515,6 +573,10 @@ class DrillEngine:
             "charged": charged,
             "detail": detail,
         }
+        if delay_ms is not None:
+            event["delay_ms"] = round(float(delay_ms), 4)
+        if outcome is not None:
+            event["outcome"] = outcome
         run.events.append(event)
         return event
 

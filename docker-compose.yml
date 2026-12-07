@@ -1,13 +1,23 @@
 # Local fault-drill stack:
-#   tile-drill   = FastAPI drill console + two-layer retry engine (port 8000)
-#   storage-sim  = FastAPI simulated object storage (internal 8001, host 8020)
+#   storage-sim        = FastAPI simulated object storage (internal 8001, host 8020)
+#   tile-drill         = FastAPI drill console + engine driving storage over HTTP (:8000)
+#   tile-drill-inproc  = same drill app with the in-process StorageLayerSim (host 8002)
+#                        -> the two drill services let examples/compare_backends.py
+#                           replay the same seeded batch against BOTH backends
+#   demo-runner        = (profile demo) runs the 12 shipped scenarios against tile-drill
+#   compare-runner     = (profile compare) cross-backend replay + fault-typing checks
 #
 # Quick start:
 #   docker compose up --build
-#   open http://127.0.0.1:8000/console
-#
-# Run the callable scenario runner inside the compose network:
+#   open http://127.0.0.1:8000/console        (HTTP storage backend)
+#   open http://127.0.0.1:8002/console        (in-process storage backend)
 #   docker compose --profile demo up --build demo-runner
+#   docker compose --profile compare up --build compare-runner
+#
+# Host ports:
+#   8000 tile-drill (HTTP -> storage-sim)
+#   8002 tile-drill-inproc (in-process storage)
+#   8020 storage-sim direct control API (/control/attempts, /control/metrics)
 
 name: tile-retry-drill
 
@@ -27,8 +37,10 @@ services:
     environment:
       STORAGE_MAX_CONCURRENCY: "32"
       STORAGE_SLOT_WAIT_MS: "5000"
+      STORAGE_ATTEMPT_LOG_MAXLEN: "2000"
     ports:
-      # Exposed only for direct inspection / debugging of the storage sim.
+      # Exposed only for direct inspection / debugging of the storage sim
+      # (e.g. GET http://127.0.0.1:8020/control/attempts).
       - "8020:8001"
     healthcheck:
       test:
@@ -69,10 +81,35 @@ services:
       start_period: 5s
     restart: "no"
 
+  # Same image and drill code, but STORAGE_BACKEND defaults to "inprocess"
+  # (app/drill/main.py create_app default).  This is the reference backend for
+  # the side-by-side replay comparison; it does not need storage-sim.
+  tile-drill-inproc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tile-retry-drill-image:latest
+    environment:
+      STORAGE_BACKEND: "inprocess"
+    ports:
+      - "8002:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3); raise SystemExit(0 if r.status==200 else 1)"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 5s
+    restart: "no"
+
   demo-runner:
     build:
       context: .
       dockerfile: Dockerfile
+    image: tile-retry-drill-image:latest
     profiles: ["demo"]
     depends_on:
       tile-drill:
@@ -82,4 +119,28 @@ services:
       - /app/examples/drill_demo.py
       - --base-url
       - http://tile-drill:8000
+    restart: "no"
+
+  compare-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tile-retry-drill-image:latest
+    profiles: ["compare"]
+    depends_on:
+      tile-drill:
+        condition: service_healthy
+      tile-drill-inproc:
+        condition: service_healthy
+      storage-sim:
+        condition: service_healthy
+    command:
+      - python
+      - /app/examples/compare_backends.py
+      - --http-url
+      - http://tile-drill:8000
+      - --inproc-url
+      - http://tile-drill-inproc:8000
+      - --storage-url
+      - http://storage-sim:8001
     restart: "no"

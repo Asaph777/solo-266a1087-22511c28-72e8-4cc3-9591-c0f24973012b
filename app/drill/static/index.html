@@ -137,6 +137,16 @@
       </div>
       <label>等待名额上限 slot_wait_ms（wait 策略）</label>
       <input id="slot_wait_ms" type="number" min="0">
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label>复演种子 seed（留空则每批随机生成并在结果中回显）</label>
+          <input id="seed" type="number" placeholder="例如 20261207">
+        </div>
+        <div>
+          <label>存储抖动 jitter_ms（与 seed 配合，按瓦片位置+尝试序号确定性复演）</label>
+          <input id="s_jitter" type="number" min="0" value="0">
+        </div>
+      </div>
     </div>
 
     <div class="panel">
@@ -202,7 +212,9 @@
   规则：同一笔请求只有一份 <code>retry_quota</code>；查询层与存储层各自首次发出免费，
   任一层从第 2 次发出起每次扣同一份额度。总时限到或笔已定稿后不再发新调用；
   存储名额在调用真正结束时才归还，迟到应答不改已定结果。
-  命令行样例见 <code>examples/curl_examples.sh</code> 与 <code>examples/drill_demo.py</code>。
+  命令行样例见 <code>examples/curl_examples.sh</code>、<code>examples/curl_backend_compare.sh</code>、
+  <code>examples/drill_demo.py</code> 与两后端对照 <code>examples/compare_backends.py</code>；
+  存储每次执行采用的脚本延时见 <code>:8020/control/attempts</code>（Compose）。
 </footer>
 
 <script>
@@ -262,6 +274,22 @@ const PRESETS = {
     deadline_ms:150, retry_quota:5, slot_full_policy:"wait", slot_wait_ms:100,
     q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
     s:{delay_ms:500,fail_times:0,fail_kind:"transient"}
+  },
+  "固定seed抖动复演(换并发顺序对照)": {
+    tiles:["seed-r0","seed-r1","seed-r2","seed-r3","seed-r4","seed-r5","seed-r6","seed-r7"],
+    concurrency:8, storage_concurrency:8, query_timeout_ms:2000, storage_timeout_ms:2000,
+    deadline_ms:10000, retry_quota:0, slot_full_policy:"wait", slot_wait_ms:5000,
+    seed:20261209,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:15,jitter_ms:60,fail_times:0,fail_kind:"transient"}
+  },
+  "永久故障伪装成503(按脚本类型不重试)": {
+    tiles:["perm-503-mask"],
+    concurrency:1, storage_concurrency:1, query_timeout_ms:1000, storage_timeout_ms:1000,
+    deadline_ms:5000, retry_quota:3, slot_full_policy:"wait", slot_wait_ms:2000,
+    seed:20261207,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:2,jitter_ms:0,fail_times:1,fail_kind:"permanent"}
   }
 };
 
@@ -271,18 +299,23 @@ function setForm(p){
   for (const k of ["concurrency","storage_concurrency","query_timeout_ms","storage_timeout_ms",
                    "deadline_ms","retry_quota","slot_wait_ms"]) $(k).value = p[k];
   $("slot_full_policy").value = p.slot_full_policy;
+  $("seed").value = (p.seed ?? "");
   $("q_delay").value = p.q.delay_ms; $("q_fail_times").value = p.q.fail_times;
   $("q_fail_kind").value = p.q.fail_kind;
   $("s_delay").value = p.s.delay_ms; $("s_fail_times").value = p.s.fail_times;
   $("s_fail_kind").value = p.s.fail_kind;
+  $("s_jitter").value = (p.s.jitter_ms ?? 0);
 }
 function buildPayload(){
   const tiles = $("tiles").value.split("\n").map(s=>s.trim()).filter(Boolean)
     .map(line=>{ const m=line.match(/^(\d+)\/(\d+)\/(\d+)$/);
       return m ? {z:+m[1],x:+m[2],y:+m[3]} : line; });
   const num = id => parseFloat($(id).value);
+  const seedRaw = $("seed").value.trim();
+  const seed = seedRaw === "" ? null : (Number.isFinite(parseInt(seedRaw,10)) ? parseInt(seedRaw,10) : null);
   return {
     tiles,
+    seed,
     concurrency: num("concurrency"),
     storage_concurrency: num("storage_concurrency"),
     query_timeout_ms: num("query_timeout_ms"),
@@ -293,14 +326,15 @@ function buildPayload(){
     slot_wait_ms: num("slot_wait_ms"),
     query_fault: { delay_ms:num("q_delay"), fail_times:+$("q_fail_times").value,
                    fail_kind:$("q_fail_kind").value },
-    storage_fault: { delay_ms:num("s_delay"), fail_times:+$("s_fail_times").value,
+    storage_fault: { delay_ms:num("s_delay"), jitter_ms:num("s_jitter")||0,
+                     fail_times:+$("s_fail_times").value,
                      fail_kind:$("s_fail_kind").value }
   };
 }
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 function renderReport(r){
-  $("batchMeta").textContent = `batch ${r.batch_id} · 耗时 ${r.elapsed_ms}ms · 存储名额峰值 ${r.pool_peak_in_use}/${r.storage_concurrency}`;
+  $("batchMeta").textContent = `batch ${r.batch_id} · 耗时 ${r.elapsed_ms}ms · 存储名额峰值 ${r.pool_peak_in_use}/${r.storage_concurrency} · seed=${r.config && r.config.seed != null ? r.config.seed : "随机"}`;
   $("cards").innerHTML = `
     <div class="card"><div class="v">${r.total}</div><div class="k">瓦片总数</div></div>
     <div class="card"><div class="v ok">${r.ok}</div><div class="k">成功</div></div>
