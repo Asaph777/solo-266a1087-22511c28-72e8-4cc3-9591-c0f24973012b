@@ -1,0 +1,85 @@
+# Local fault-drill stack:
+#   tile-drill   = FastAPI drill console + two-layer retry engine (port 8000)
+#   storage-sim  = FastAPI simulated object storage (internal 8001, host 8020)
+#
+# Quick start:
+#   docker compose up --build
+#   open http://127.0.0.1:8000/console
+#
+# Run the callable scenario runner inside the compose network:
+#   docker compose --profile demo up --build demo-runner
+
+name: tile-retry-drill
+
+services:
+  storage-sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tile-retry-drill-image:latest
+    command:
+      - uvicorn
+      - app.storage_service.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+    environment:
+      STORAGE_MAX_CONCURRENCY: "32"
+      STORAGE_SLOT_WAIT_MS: "5000"
+    ports:
+      # Exposed only for direct inspection / debugging of the storage sim.
+      - "8020:8001"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=3); raise SystemExit(0 if r.status==200 else 1)"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 5s
+    restart: "no"
+
+  tile-drill:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tile-retry-drill-image:latest
+    environment:
+      # The engine's storage layer drives the real storage-sim service over
+      # HTTP; the query-service layer is simulated in-process by the engine.
+      STORAGE_BACKEND: "http"
+      STORAGE_URL: "http://storage-sim:8001"
+    ports:
+      - "8000:8000"
+    depends_on:
+      storage-sim:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3); raise SystemExit(0 if r.status==200 else 1)"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 5s
+    restart: "no"
+
+  demo-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["demo"]
+    depends_on:
+      tile-drill:
+        condition: service_healthy
+    command:
+      - python
+      - /app/examples/drill_demo.py
+      - --base-url
+      - http://tile-drill:8000
+    restart: "no"

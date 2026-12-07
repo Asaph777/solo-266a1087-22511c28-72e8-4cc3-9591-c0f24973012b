@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地图瓦片重试故障演练台</title>
+<style>
+  :root {
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e;
+    --fail:#f87171; --warn:#fbbf24; --chip:#0b1220;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); font-size:14px; }
+  header { padding:14px 22px; border-bottom:1px solid var(--line);
+           display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:700; }
+  .badge { font-size:12px; padding:2px 10px; border-radius:999px; background:var(--chip);
+            border:1px solid var(--line); color:var(--muted); }
+  .badge.ok { color:var(--ok); border-color:#14532d; }
+  .badge.err { color:var(--fail); border-color:#7f1d1d; }
+  .layout { display:grid; grid-template-columns:380px 1fr; gap:16px; padding:16px 22px; }
+  @media (max-width:1100px){ .layout{ grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+           padding:16px; margin-bottom:16px; }
+  .panel h2 { font-size:14px; margin:0 0 12px; color:var(--accent); letter-spacing:.5px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input,select,textarea { width:100%; background:var(--chip); border:1px solid var(--line);
+           color:var(--text); border-radius:8px; padding:7px 9px; font-size:13px; font-family:inherit; }
+  textarea { min-height:84px; resize:vertical; font-family:ui-monospace,Menlo,monospace; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; }
+  button { cursor:pointer; border-radius:8px; border:1px solid var(--line);
+           background:var(--panel2); color:var(--text); padding:8px 12px; font-size:13px;
+           font-family:inherit; transition:filter .15s, transform .05s; }
+  button:hover { filter:brightness(1.2); }
+  button:active { transform:translateY(1px); }
+  button.primary { background:#0284c7; border-color:#0369a1; font-weight:700; width:100%;
+                    padding:11px; font-size:15px; margin-top:14px; }
+  button.ghost { font-size:12px; padding:5px 9px; }
+  .preset { font-size:12px; padding:6px 10px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-bottom:14px; }
+  .card { background:var(--chip); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .card .v { font-size:22px; font-weight:700; }
+  .card .k { font-size:12px; color:var(--muted); margin-top:2px; }
+  .v.ok { color:var(--ok); } .v.fail { color:var(--fail); } .v.warn { color:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; position:sticky; top:0; background:var(--panel); }
+  tr.tile-row { cursor:pointer; } tr.tile-row:hover { background:var(--panel2); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+  .pill.ok { background:#052e16; color:var(--ok); border:1px solid #14532d; }
+  .pill.failed { background:#450a0a; color:var(--fail); border:1px solid #7f1d1d; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  .reason { color:var(--warn); }
+  .timeline { display:none; background:var(--chip); border-radius:8px; padding:10px 14px; margin:6px 0 10px; }
+  .timeline.open { display:block; }
+  .ev { display:grid; grid-template-columns:72px 90px 150px 1fr; gap:8px; padding:3px 0;
+        border-bottom:1px dashed #1e293b; font-size:12px; }
+  .ev:last-child { border-bottom:none; }
+  .ev .t { color:var(--muted); font-family:ui-monospace,monospace; }
+  .ev .ph { font-weight:700; }
+  .ph-query { color:#7dd3fc; } .ph-storage { color:#c4b5fd; }
+  .ph-quota { color:var(--warn); } .ph-gate { color:#fda4af; } .ph-system { color:var(--muted); }
+  .ev .k { color:var(--accent); }
+  .muted { color:var(--muted); }
+  #errbox { display:none; background:#450a0a; border:1px solid #7f1d1d; color:#fecaca;
+            padding:10px 14px; border-radius:8px; margin-bottom:12px; white-space:pre-wrap; }
+  .metrics-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  .metric { background:var(--chip); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  .metric b { font-size:17px; } .metric span { display:block; color:var(--muted); font-size:11px; }
+  .hint { font-size:12px; color:var(--muted); line-height:1.7; }
+  code { background:var(--chip); padding:1px 5px; border-radius:4px; }
+  footer { padding:0 22px 26px; color:var(--muted); font-size:12px; line-height:1.8; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🗺️ 地图瓦片重试故障演练台</h1>
+  <span class="badge" id="health">health: checking…</span>
+  <span class="badge">两层超时 · 单笔总时限 · 共享额度 · 存储并发上限</span>
+  <span style="flex:1"></span>
+  <a class="badge" href="/docs" target="_blank">FastAPI /docs</a>
+  <a class="badge" href="/api/drill/metrics" target="_blank">metrics</a>
+</header>
+
+<div class="layout">
+  <div>
+    <div class="panel">
+      <h2>演练场景预设</h2>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div class="panel">
+      <h2>批次参数</h2>
+      <label>瓦片列表（每行一个：z/x/y 或 key）</label>
+      <textarea id="tiles"></textarea>
+      <div class="row">
+        <div>
+          <label>批次并发 concurrency</label>
+          <input id="concurrency" type="number" min="1" max="256">
+        </div>
+        <div>
+          <label>存储并发上限 storage_concurrency</label>
+          <input id="storage_concurrency" type="number" min="1" max="256">
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label>查询层超时 ms</label>
+          <input id="query_timeout_ms" type="number" min="1">
+        </div>
+        <div>
+          <label>存储层超时 ms</label>
+          <input id="storage_timeout_ms" type="number" min="1">
+        </div>
+        <div>
+          <label>单笔总时限 ms</label>
+          <input id="deadline_ms" type="number" min="1">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>共享重试额度 retry_quota</label>
+          <input id="retry_quota" type="number" min="0" max="100">
+        </div>
+        <div>
+          <label>名额暂满策略</label>
+          <select id="slot_full_policy">
+            <option value="wait">wait：时限内排队等待</option>
+            <option value="congest">congest：立即报拥塞</option>
+          </select>
+        </div>
+      </div>
+      <label>等待名额上限 slot_wait_ms（wait 策略）</label>
+      <input id="slot_wait_ms" type="number" min="0">
+    </div>
+
+    <div class="panel">
+      <h2>第一层：查询服务故障注入</h2>
+      <div class="row3">
+        <div><label>每次延迟 delay_ms</label><input id="q_delay" type="number" min="0"></div>
+        <div><label>前 N 次出错 fail_times</label><input id="q_fail_times" type="number" min="0"></div>
+        <div><label>出错类型</label>
+          <select id="q_fail_kind">
+            <option value="transient">transient 临时错误</option>
+            <option value="timeout">timeout 超时</option>
+            <option value="permanent">permanent 永久错误</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>第二层：对象存储故障注入</h2>
+      <div class="row3">
+        <div><label>每次延迟 delay_ms</label><input id="s_delay" type="number" min="0"></div>
+        <div><label>前 N 次出错 fail_times</label><input id="s_fail_times" type="number" min="0"></div>
+        <div><label>出错类型</label>
+          <select id="s_fail_kind">
+            <option value="transient">transient 临时错误</option>
+            <option value="timeout">timeout 超时</option>
+            <option value="permanent">permanent 永久错误</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" id="runBtn">▶ 并发执行演练批次</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>批次结果 <span class="muted" id="batchMeta"></span></h2>
+      <div id="errbox"></div>
+      <div class="cards" id="cards"></div>
+      <div style="overflow-x:auto; max-height:520px; overflow-y:auto;">
+        <table>
+          <thead><tr>
+            <th>瓦片</th><th>结果</th><th>原因</th>
+            <th>查询层实发</th><th>存储层实发</th><th>扣额度</th><th>耗时</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px;">点击任意行展开该笔的完整事件时间线（含每次发出、扣额度、超时、名额获取/归还与迟到应答）。</p>
+    </div>
+
+    <div class="panel">
+      <h2>两层累计观测（服务进程）</h2>
+      <div class="metrics-grid" id="metrics"></div>
+      <div style="margin-top:10px;"><button class="ghost" id="refreshMetrics">刷新 metrics</button>
+        <button class="ghost" id="refreshHistory">刷新历史批次</button></div>
+      <div id="history" class="hint" style="margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  规则：同一笔请求只有一份 <code>retry_quota</code>；查询层与存储层各自首次发出免费，
+  任一层从第 2 次发出起每次扣同一份额度。总时限到或笔已定稿后不再发新调用；
+  存储名额在调用真正结束时才归还，迟到应答不改已定结果。
+  命令行样例见 <code>examples/curl_examples.sh</code> 与 <code>examples/drill_demo.py</code>。
+</footer>
+
+<script>
+const PRESETS = {
+  "健康基线": {
+    tiles:["10/843/408","10/843/409","10/844/408","11/1618/822","11/1619/822","12/3237/1645"],
+    concurrency:6, storage_concurrency:4, query_timeout_ms:1500, storage_timeout_ms:1200,
+    deadline_ms:8000, retry_quota:3, slot_full_policy:"wait", slot_wait_ms:2000,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:20,fail_times:0,fail_kind:"transient"}
+  },
+  "存储临时故障×2后恢复": {
+    tiles:["10/843/408","10/843/409"],
+    concurrency:2, storage_concurrency:2, query_timeout_ms:1000, storage_timeout_ms:1000,
+    deadline_ms:8000, retry_quota:3, slot_full_policy:"wait", slot_wait_ms:2000,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:20,fail_times:2,fail_kind:"transient"}
+  },
+  "共享额度=2：两层各重试1次": {
+    tiles:["shared-split"],
+    concurrency:1, storage_concurrency:1, query_timeout_ms:1000, storage_timeout_ms:1000,
+    deadline_ms:8000, retry_quota:2, slot_full_policy:"wait", slot_wait_ms:2000,
+    q:{delay_ms:10,fail_times:1,fail_kind:"transient"},
+    s:{delay_ms:10,fail_times:1,fail_kind:"transient"}
+  },
+  "共享额度=1：查询先扣光，存储无法重试": {
+    tiles:["shared-starved"],
+    concurrency:1, storage_concurrency:1, query_timeout_ms:1000, storage_timeout_ms:1000,
+    deadline_ms:8000, retry_quota:1, slot_full_policy:"wait", slot_wait_ms:2000,
+    q:{delay_ms:10,fail_times:1,fail_kind:"transient"},
+    s:{delay_ms:10,fail_times:1,fail_kind:"transient"}
+  },
+  "迟到应答：慢存储超过本层超时": {
+    tiles:["late-storage"],
+    concurrency:1, storage_concurrency:1, query_timeout_ms:500, storage_timeout_ms:120,
+    deadline_ms:3000, retry_quota:0, slot_full_policy:"wait", slot_wait_ms:500,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:600,fail_times:0,fail_kind:"transient"}
+  },
+  "名额满即拥塞(congest)": {
+    tiles:["congest-1","congest-2","congest-3","congest-4"],
+    concurrency:4, storage_concurrency:1, query_timeout_ms:1000, storage_timeout_ms:2000,
+    deadline_ms:8000, retry_quota:0, slot_full_policy:"congest", slot_wait_ms:0,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:250,fail_times:0,fail_kind:"transient"}
+  },
+  "名额排队(wait)串行完成": {
+    tiles:["queue-1","queue-2","queue-3"],
+    concurrency:3, storage_concurrency:1, query_timeout_ms:1000, storage_timeout_ms:2000,
+    deadline_ms:8000, retry_quota:0, slot_full_policy:"wait", slot_wait_ms:3000,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:150,fail_times:0,fail_kind:"transient"}
+  },
+  "单笔总时限截断": {
+    tiles:["deadline-cut"],
+    concurrency:1, storage_concurrency:1, query_timeout_ms:400, storage_timeout_ms:400,
+    deadline_ms:150, retry_quota:5, slot_full_policy:"wait", slot_wait_ms:100,
+    q:{delay_ms:0,fail_times:0,fail_kind:"transient"},
+    s:{delay_ms:500,fail_times:0,fail_kind:"transient"}
+  }
+};
+
+const $ = id => document.getElementById(id);
+function setForm(p){
+  $("tiles").value = p.tiles.join("\n");
+  for (const k of ["concurrency","storage_concurrency","query_timeout_ms","storage_timeout_ms",
+                   "deadline_ms","retry_quota","slot_wait_ms"]) $(k).value = p[k];
+  $("slot_full_policy").value = p.slot_full_policy;
+  $("q_delay").value = p.q.delay_ms; $("q_fail_times").value = p.q.fail_times;
+  $("q_fail_kind").value = p.q.fail_kind;
+  $("s_delay").value = p.s.delay_ms; $("s_fail_times").value = p.s.fail_times;
+  $("s_fail_kind").value = p.s.fail_kind;
+}
+function buildPayload(){
+  const tiles = $("tiles").value.split("\n").map(s=>s.trim()).filter(Boolean)
+    .map(line=>{ const m=line.match(/^(\d+)\/(\d+)\/(\d+)$/);
+      return m ? {z:+m[1],x:+m[2],y:+m[3]} : line; });
+  const num = id => parseFloat($(id).value);
+  return {
+    tiles,
+    concurrency: num("concurrency"),
+    storage_concurrency: num("storage_concurrency"),
+    query_timeout_ms: num("query_timeout_ms"),
+    storage_timeout_ms: num("storage_timeout_ms"),
+    deadline_ms: num("deadline_ms"),
+    retry_quota: num("retry_quota"),
+    slot_full_policy: $("slot_full_policy").value,
+    slot_wait_ms: num("slot_wait_ms"),
+    query_fault: { delay_ms:num("q_delay"), fail_times:+$("q_fail_times").value,
+                   fail_kind:$("q_fail_kind").value },
+    storage_fault: { delay_ms:num("s_delay"), fail_times:+$("s_fail_times").value,
+                     fail_kind:$("s_fail_kind").value }
+  };
+}
+function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function renderReport(r){
+  $("batchMeta").textContent = `batch ${r.batch_id} · 耗时 ${r.elapsed_ms}ms · 存储名额峰值 ${r.pool_peak_in_use}/${r.storage_concurrency}`;
+  $("cards").innerHTML = `
+    <div class="card"><div class="v">${r.total}</div><div class="k">瓦片总数</div></div>
+    <div class="card"><div class="v ok">${r.ok}</div><div class="k">成功</div></div>
+    <div class="card"><div class="v fail">${r.failed}</div><div class="k">失败</div></div>
+    <div class="card"><div class="v warn">${r.results.reduce((a,t)=>a+t.quota_charged,0)}</div><div class="k">共享额度扣减合计</div></div>
+    <div class="card"><div class="v">${r.results.reduce((a,t)=>a+t.query_attempts,0)}</div><div class="k">查询层实发合计</div></div>
+    <div class="card"><div class="v">${r.results.reduce((a,t)=>a+t.storage_attempts,0)}</div><div class="k">存储层实发合计</div></div>`;
+  const tb = $("rows"); tb.innerHTML = "";
+  r.results.forEach((t,i)=>{
+    const tr = document.createElement("tr"); tr.className="tile-row";
+    tr.innerHTML = `
+      <td class="mono">${esc(t.tile_id)}<br><span class="muted">${esc(t.tile.key)}</span></td>
+      <td><span class="pill ${t.status}">${t.status==="ok"?"成功":"失败"}</span></td>
+      <td class="reason">${t.reason?esc(t.reason):'<span class="muted">-</span>'}
+          <div class="muted" style="font-size:11px">${esc(t.message)}</div></td>
+      <td class="mono">${t.query_attempts}</td>
+      <td class="mono">${t.storage_attempts}</td>
+      <td class="mono">${t.quota_charged}/${t.quota_limit}</td>
+      <td class="mono">${t.elapsed_ms}ms</td>`;
+    const detail = document.createElement("tr");
+    detail.innerHTML = `<td colspan="8" style="padding:0;">
+      <div class="timeline" id="tl-${i}">${t.events.map(e=>`
+        <div class="ev">
+          <span class="t">+${e.t_ms}ms</span>
+          <span class="ph ph-${e.phase}">${esc(e.phase)}${e.attempt?` #${e.attempt}`:""}</span>
+          <span class="k">${esc(e.k)}${e.charged?` <b style="color:var(--warn)">-1额度</b>`:""}</span>
+          <span class="muted">${esc(e.detail)}</span>
+        </div>`).join("")}</div></td>`;
+    tr.onclick = ()=> $(`tl-${i}`).classList.toggle("open");
+    tb.appendChild(tr); tb.appendChild(detail);
+  });
+}
+
+async function run(){
+  $("errbox").style.display="none";
+  const btn=$("runBtn"); btn.disabled=true; btn.textContent="演练执行中…";
+  try{
+    const resp = await fetch("/api/drill/batch",{method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify(buildPayload())});
+    const data = await resp.json();
+    if(!resp.ok){ $("errbox").style.display="block";
+      $("errbox").textContent = "请求被拒绝（参数校验）：\n"+JSON.stringify(data.detail,null,2); }
+    else renderReport(data);
+    await refreshMetrics();
+  }catch(e){ $("errbox").style.display="block"; $("errbox").textContent = String(e); }
+  finally { btn.disabled=false; btn.textContent="▶ 并发执行演练批次"; }
+}
+
+async function refreshMetrics(){
+  try{ const m = await (await fetch("/api/drill/metrics")).json();
+    const items = [
+      ["批次",m.batches],["瓦片",m.tiles_total],["成功/失败",`${m.tiles_ok}/${m.tiles_failed}`],
+      ["查询层实发",m.query_dispatches],["存储层实发",m.storage_dispatches],
+      ["额度扣减",m.quota_charged],["存储名额占用",`${m.storage_slots_in_use} / 峰值${m.storage_slot_peak}`],
+      ["名额获取/归还",`${m.storage_slot_acquired}/${m.storage_slot_released}`],
+      ["拥塞拒绝",m.storage_slot_rejected],["等待超时",m.storage_slot_wait_timeouts],
+      ["迟到查询应答",m.late_query_responses],["迟到存储应答",m.late_storage_responses]
+    ];
+    $("metrics").innerHTML = items.map(([k,v])=>`<div class="metric"><b>${v}</b><span>${k}</span></div>`).join("");
+  }catch(e){}
+}
+async function refreshHistory(){
+  try{ const h = await (await fetch("/api/drill/history")).json();
+    $("history").innerHTML = h.batches.slice(0,8).map(b=>
+      `<div class="mono">${b.batch_id} · ${b.ok}✓/${b.failed}✗ · ${b.elapsed_ms}ms · cap=${b.storage_concurrency} · ${b.slot_full_policy}</div>`).join("") || "暂无批次";
+  }catch(e){}
+}
+async function health(){
+  try{ const h = await (await fetch("/healthz")).json();
+    const el=$("health"); el.textContent=`health: ${h.status} · storage=${h.storage_backend}`;
+    el.className="badge ok";
+  }catch(e){ const el=$("health"); el.textContent="health: unreachable"; el.className="badge err"; }
+}
+
+const presetBox=$("presets");
+Object.entries(PRESETS).forEach(([name,p])=>{
+  const b=document.createElement("button"); b.className="preset"; b.textContent=name;
+  b.onclick=()=>setForm(p); presetBox.appendChild(b);
+});
+$("runBtn").onclick=run;
+$("refreshMetrics").onclick=refreshMetrics;
+$("refreshHistory").onclick=refreshHistory;
+setForm(PRESETS["健康基线"]);
+health(); refreshMetrics(); refreshHistory();
+setInterval(health, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+[
+  {
+    "name": "healthy-baseline",
+    "title": "健康基线：6 个瓦片全部成功，两层各实发 1 次、不扣额度",
+    "payload": {
+      "tiles": ["10/843/408", "10/843/409", "10/844/408", "11/1618/822", "11/1619/822", "12/3237/1645"],
+      "concurrency": 6,
+      "storage_concurrency": 4,
+      "query_timeout_ms": 1500,
+      "storage_timeout_ms": 1200,
+      "deadline_ms": 8000,
+      "retry_quota": 3,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 2000,
+      "query_fault": {"delay_ms": 0, "fail_times": 0},
+      "storage_fault": {"delay_ms": 20, "fail_times": 0}
+    },
+    "checks": [
+      {"type": "summary", "ok": 6, "failed": 0},
+      {"type": "aggregate", "field": "query_attempts", "eq": 6},
+      {"type": "aggregate", "field": "storage_attempts", "eq": 6},
+      {"type": "aggregate", "field": "quota_charged", "eq": 0}
+    ]
+  },
+  {
+    "name": "storage-flaky-recovery",
+    "title": "存储前 2 次临时出错、第 3 次成功：每笔存储实发 3 次、扣 2 额度",
+    "payload": {
+      "tiles": ["10/843/408", "10/843/409"],
+      "concurrency": 2,
+      "storage_concurrency": 2,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 1000,
+      "deadline_ms": 8000,
+      "retry_quota": 3,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 2000,
+      "storage_fault": {"delay_ms": 20, "fail_times": 2, "fail_kind": "transient"}
+    },
+    "checks": [
+      {"type": "summary", "ok": 2, "failed": 0},
+      {"type": "tile", "tile_id": "10/843/408", "status": "ok", "storage_attempts": 3, "query_attempts": 1, "quota_charged": 2}
+    ]
+  },
+  {
+    "name": "shared-quota-split-q2-s2",
+    "title": "共享额度=2：查询、存储各遇 1 次临时错误，各重试 1 次后成功，共扣 2",
+    "payload": {
+      "tiles": ["shared-split"],
+      "concurrency": 1,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 1000,
+      "deadline_ms": 8000,
+      "retry_quota": 2,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 2000,
+      "query_fault": {"delay_ms": 10, "fail_times": 1, "fail_kind": "transient"},
+      "storage_fault": {"delay_ms": 10, "fail_times": 1, "fail_kind": "transient"}
+    },
+    "checks": [
+      {"type": "summary", "ok": 1, "failed": 0},
+      {"type": "tile", "tile_id": "shared-split", "status": "ok",
+       "query_attempts": 2, "storage_attempts": 2, "quota_charged": 2, "quota_remaining": 0}
+    ]
+  },
+  {
+    "name": "shared-quota-starved",
+    "title": "共享额度=1：查询重试先扣光额度，存储首次失败后无法重试",
+    "payload": {
+      "tiles": ["shared-starved"],
+      "concurrency": 1,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 1000,
+      "deadline_ms": 8000,
+      "retry_quota": 1,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 2000,
+      "query_fault": {"delay_ms": 10, "fail_times": 1, "fail_kind": "transient"},
+      "storage_fault": {"delay_ms": 10, "fail_times": 1, "fail_kind": "transient"}
+    },
+    "checks": [
+      {"type": "summary", "ok": 0, "failed": 1},
+      {"type": "tile", "tile_id": "shared-starved", "status": "failed",
+       "reason": "retry_quota_exhausted", "failed_layer": "storage",
+       "query_attempts": 2, "storage_attempts": 1, "quota_charged": 1}
+    ]
+  },
+  {
+    "name": "late-storage-response",
+    "title": "迟到应答：存储延迟 600ms > 本层超时 120ms，单笔判超时；名额等调用真结束才还",
+    "payload": {
+      "tiles": ["late-storage"],
+      "concurrency": 1,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 500,
+      "storage_timeout_ms": 120,
+      "deadline_ms": 3000,
+      "retry_quota": 0,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 500,
+      "storage_fault": {"delay_ms": 600, "fail_times": 0}
+    },
+    "wait_ms": 1000,
+    "checks": [
+      {"type": "summary", "ok": 0, "failed": 1},
+      {"type": "tile", "tile_id": "late-storage", "status": "failed",
+       "reason": "storage_timeout", "storage_attempts": 1, "query_attempts": 1},
+      {"type": "metrics", "field": "late_storage_responses", "op": "ge", "value": 1},
+      {"type": "metrics", "field": "storage_slots_in_use", "op": "eq", "value": 0}
+    ]
+  },
+  {
+    "name": "slot-congest-immediate",
+    "title": "存储上限=1 + congest：4 笔并发慢读，1 笔成功，其余立即报拥塞且不发存储调用",
+    "payload": {
+      "tiles": ["congest-1", "congest-2", "congest-3", "congest-4"],
+      "concurrency": 4,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 2000,
+      "deadline_ms": 8000,
+      "retry_quota": 0,
+      "slot_full_policy": "congest",
+      "slot_wait_ms": 0,
+      "storage_fault": {"delay_ms": 250, "fail_times": 0}
+    },
+    "checks": [
+      {"type": "summary", "ok": 1, "failed": 3},
+      {"type": "report", "field": "pool_peak_in_use", "eq": 1},
+      {"type": "aggregate", "field": "storage_attempts", "eq": 1},
+      {"type": "tile_reason_count", "reason": "storage_congested", "count": 3}
+    ]
+  },
+  {
+    "name": "slot-wait-queue",
+    "title": "存储上限=1 + wait：3 笔各慢 150ms，在时限内排队串行，全部成功",
+    "payload": {
+      "tiles": ["queue-1", "queue-2", "queue-3"],
+      "concurrency": 3,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 2000,
+      "deadline_ms": 8000,
+      "retry_quota": 0,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 3000,
+      "storage_fault": {"delay_ms": 150, "fail_times": 0}
+    },
+    "checks": [
+      {"type": "summary", "ok": 3, "failed": 0},
+      {"type": "report", "field": "pool_peak_in_use", "eq": 1},
+      {"type": "aggregate", "field": "storage_attempts", "eq": 3}
+    ]
+  },
+  {
+    "name": "deadline-cutoff-no-new-dispatch",
+    "title": "总时限 150ms 截断查询层慢响应：循环到点即停，存储层一次都不发",
+    "payload": {
+      "tiles": ["deadline-cut"],
+      "concurrency": 1,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 100,
+      "storage_timeout_ms": 400,
+      "deadline_ms": 500,
+      "retry_quota": 5,
+      "slot_full_policy": "wait",
+      "slot_wait_ms": 100,
+      "query_fault": {"delay_ms": 400, "fail_times": 0},
+      "storage_fault": {"delay_ms": 500, "fail_times": 0}
+    },
+    "wait_ms": 1000,
+    "checks": [
+      {"type": "summary", "ok": 0, "failed": 1},
+      {"type": "tile", "tile_id": "deadline-cut", "status": "failed",
+       "reason": "deadline_exceeded", "storage_attempts": 0},
+      {"type": "tile_field", "tile_id": "deadline-cut", "field": "query_attempts", "op": "ge", "value": 4},
+      {"type": "tile_field", "tile_id": "deadline-cut", "field": "elapsed_ms", "op": "lt", "value": 800},
+      {"type": "metrics", "field": "late_query_responses", "op": "ge", "value": 4}
+    ]
+  },
+  {
+    "name": "permanent-storage-error",
+    "title": "存储返回永久错误（404 序列）：不重试，立即失败",
+    "payload": {
+      "tiles": ["permanent-tile"],
+      "concurrency": 1,
+      "storage_concurrency": 1,
+      "query_timeout_ms": 1000,
+      "storage_timeout_ms": 1000,
+      "deadline_ms": 5000,
+      "retry_quota": 5,
+      "storage_fault": {
+        "delay_ms": 5,
+        "sequence": [{"outcome": "permanent", "status": 404, "message": "tile object not found"}]
+      }
+    },
+    "checks": [
+      {"type": "summary", "ok": 0, "failed": 1},
+      {"type": "tile", "tile_id": "permanent-tile", "reason": "storage_permanent_error",
+       "storage_attempts": 1, "quota_charged": 0}
+    ]
+  }
+]

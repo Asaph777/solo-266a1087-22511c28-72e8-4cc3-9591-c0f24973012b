@@ -1,0 +1,186 @@
+==========================================================
+Topology A: single FastAPI process (in-process layers)
+==========================================================
+== tile-retry-drill demo against http://127.0.0.1:8100 ==
+healthz: {'status': 'ok', 'service': 'tile-drill', 'version': '1.0.0', 'storage_backend': 'inprocess'}
+
+── [healthy-baseline] 健康基线：6 个瓦片全部成功，两层各实发 1 次、不扣额度
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    10/843/408         ok      -                          1      1      0/3      22.0
+    10/843/409         ok      -                          1      1      0/3      21.0
+    10/844/408         ok      -                          1      1      0/3      21.0
+    11/1618/822        ok      -                          1      1      0/3      21.0
+    11/1619/822        ok      -                          1      1      0/3      41.0
+    12/3237/1645       ok      -                          1      1      0/3      41.0
+  [PASS] summary 6 ok / 0 failed
+  [PASS] aggregate query_attempts sum=6
+  [PASS] aggregate storage_attempts sum=6
+  [PASS] aggregate quota_charged sum=0
+  batch elapsed 41.78ms (wall 44ms)
+
+── [storage-flaky-recovery] 存储前 2 次临时出错、第 3 次成功：每笔存储实发 3 次、扣 2 额度
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    10/843/408         ok      -                          1      3      2/3      61.0
+    10/843/409         ok      -                          1      3      2/3      61.0
+  [PASS] summary 2 ok / 0 failed
+  [PASS] 10/843/408: status=ok q=1 s=3 charged=2 reason=None
+  batch elapsed 61.38ms (wall 63ms)
+
+── [shared-quota-split-q2-s2] 共享额度=2：查询、存储各遇 1 次临时错误，各重试 1 次后成功，共扣 2
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    shared-split       ok      -                          2      2      2/2      41.0
+  [PASS] summary 1 ok / 0 failed
+  [PASS] shared-split: status=ok q=2 s=2 charged=2 reason=None
+  batch elapsed 41.01ms (wall 42ms)
+
+── [shared-quota-starved] 共享额度=1：查询重试先扣光额度，存储首次失败后无法重试
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    shared-starved     failed  retry_quota_exhausted      2      1      1/1      31.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] shared-starved: status=failed q=2 s=1 charged=1 reason=retry_quota_exhausted
+  batch elapsed 31.05ms (wall 33ms)
+
+── [late-storage-response] 迟到应答：存储延迟 600ms > 本层超时 120ms，单笔判超时；名额等调用真结束才还
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    late-storage       failed  storage_timeout            1      1      0/0      121.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] late-storage: status=failed q=1 s=1 charged=0 reason=storage_timeout
+  [PASS] metrics.late_storage_responses=1
+  [PASS] metrics.storage_slots_in_use=0
+  batch elapsed 120.66ms (wall 1124ms)
+
+── [slot-congest-immediate] 存储上限=1 + congest：4 笔并发慢读，1 笔成功，其余立即报拥塞且不发存储调用
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    congest-1          ok      -                          1      1      0/0      252.0
+    congest-2          failed  storage_congested          1      0      0/0      1.0
+    congest-3          failed  storage_congested          1      0      0/0      1.0
+    congest-4          failed  storage_congested          1      0      0/0      0.0
+  [PASS] summary 1 ok / 3 failed
+  [PASS] report.pool_peak_in_use=1
+  [PASS] aggregate storage_attempts sum=1
+  [PASS] 3 tile(s) with reason=storage_congested
+  batch elapsed 251.35ms (wall 253ms)
+
+── [slot-wait-queue] 存储上限=1 + wait：3 笔各慢 150ms，在时限内排队串行，全部成功
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    queue-1            ok      -                          1      1      0/0      151.0
+    queue-2            ok      -                          1      1      0/0      302.0
+    queue-3            ok      -                          1      1      0/0      453.0
+  [PASS] summary 3 ok / 0 failed
+  [PASS] report.pool_peak_in_use=1
+  [PASS] aggregate storage_attempts sum=3
+  batch elapsed 452.64ms (wall 455ms)
+
+── [deadline-cutoff-no-new-dispatch] 总时限 150ms 截断查询层慢响应：循环到点即停，存储层一次都不发
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    deadline-cut       failed  deadline_exceeded          5      0      4/5      501.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] deadline-cut: status=failed q=5 s=0 charged=4 reason=deadline_exceeded
+  [PASS] deadline-cut.query_attempts=5 ge 4
+  [PASS] deadline-cut.elapsed_ms=501.0 lt 800
+  [PASS] metrics.late_query_responses=5
+  batch elapsed 500.65ms (wall 1506ms)
+
+── [permanent-storage-error] 存储返回永久错误（404 序列）：不重试，立即失败
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    permanent-tile     failed  storage_permanent_error    1      1      0/5      6.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] permanent-tile: status=failed q=1 s=1 charged=0 reason=storage_permanent_error
+  batch elapsed 5.48ms (wall 7ms)
+
+== done: 28 checks passed, 0 failed ==
+
+==========================================================
+Topology B: drill -> storage-sim over HTTP (compose-like)
+==========================================================
+health: {'status': 'ok', 'service': 'tile-drill', 'version': '1.0.0', 'storage_backend': 'http'}
+== tile-retry-drill demo against http://127.0.0.1:8102 ==
+healthz: {'status': 'ok', 'service': 'tile-drill', 'version': '1.0.0', 'storage_backend': 'http'}
+
+── [healthy-baseline] 健康基线：6 个瓦片全部成功，两层各实发 1 次、不扣额度
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    10/843/408         ok      -                          1      1      0/3      49.0
+    10/843/409         ok      -                          1      1      0/3      49.0
+    10/844/408         ok      -                          1      1      0/3      48.0
+    11/1618/822        ok      -                          1      1      0/3      48.0
+    11/1619/822        ok      -                          1      1      0/3      71.0
+    12/3237/1645       ok      -                          1      1      0/3      72.0
+  [PASS] summary 6 ok / 0 failed
+  [PASS] aggregate query_attempts sum=6
+  [PASS] aggregate storage_attempts sum=6
+  [PASS] aggregate quota_charged sum=0
+  batch elapsed 73.33ms (wall 76ms)
+
+── [storage-flaky-recovery] 存储前 2 次临时出错、第 3 次成功：每笔存储实发 3 次、扣 2 额度
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    10/843/408         ok      -                          1      3      2/3      70.0
+    10/843/409         ok      -                          1      3      2/3      71.0
+  [PASS] summary 2 ok / 0 failed
+  [PASS] 10/843/408: status=ok q=1 s=3 charged=2 reason=None
+  batch elapsed 70.87ms (wall 73ms)
+
+── [shared-quota-split-q2-s2] 共享额度=2：查询、存储各遇 1 次临时错误，各重试 1 次后成功，共扣 2
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    shared-split       ok      -                          2      2      2/2      45.0
+  [PASS] summary 1 ok / 0 failed
+  [PASS] shared-split: status=ok q=2 s=2 charged=2 reason=None
+  batch elapsed 45.57ms (wall 47ms)
+
+── [shared-quota-starved] 共享额度=1：查询重试先扣光额度，存储首次失败后无法重试
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    shared-starved     failed  retry_quota_exhausted      2      1      1/1      33.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] shared-starved: status=failed q=2 s=1 charged=1 reason=retry_quota_exhausted
+  batch elapsed 32.92ms (wall 34ms)
+
+── [late-storage-response] 迟到应答：存储延迟 600ms > 本层超时 120ms，单笔判超时；名额等调用真结束才还
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    late-storage       failed  storage_timeout            1      1      0/0      121.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] late-storage: status=failed q=1 s=1 charged=0 reason=storage_timeout
+  [PASS] metrics.late_storage_responses=1
+  [PASS] metrics.storage_slots_in_use=0
+  batch elapsed 120.41ms (wall 1123ms)
+
+── [slot-congest-immediate] 存储上限=1 + congest：4 笔并发慢读，1 笔成功，其余立即报拥塞且不发存储调用
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    congest-1          ok      -                          1      1      0/0      254.0
+    congest-2          failed  storage_congested          1      0      0/0      0.0
+    congest-3          failed  storage_congested          1      0      0/0      0.0
+    congest-4          failed  storage_congested          1      0      0/0      0.0
+  [PASS] summary 1 ok / 3 failed
+  [PASS] report.pool_peak_in_use=1
+  [PASS] aggregate storage_attempts sum=1
+  [PASS] 3 tile(s) with reason=storage_congested
+  batch elapsed 254.18ms (wall 256ms)
+
+── [slot-wait-queue] 存储上限=1 + wait：3 笔各慢 150ms，在时限内排队串行，全部成功
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    queue-1            ok      -                          1      1      0/0      153.0
+    queue-2            ok      -                          1      1      0/0      306.0
+    queue-3            ok      -                          1      1      0/0      458.0
+  [PASS] summary 3 ok / 0 failed
+  [PASS] report.pool_peak_in_use=1
+  [PASS] aggregate storage_attempts sum=3
+  batch elapsed 458.64ms (wall 460ms)
+
+── [deadline-cutoff-no-new-dispatch] 总时限 150ms 截断查询层慢响应：循环到点即停，存储层一次都不发
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    deadline-cut       failed  deadline_exceeded          5      0      4/5      500.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] deadline-cut: status=failed q=5 s=0 charged=4 reason=deadline_exceeded
+  [PASS] deadline-cut.query_attempts=5 ge 4
+  [PASS] deadline-cut.elapsed_ms=500.0 lt 800
+  [PASS] metrics.late_query_responses=5
+  batch elapsed 499.97ms (wall 1503ms)
+
+── [permanent-storage-error] 存储返回永久错误（404 序列）：不重试，立即失败
+    瓦片               结果      原因                         Q实发    S实发    扣额度      耗时ms
+    permanent-tile     failed  storage_permanent_error    1      1      0/5      9.0
+  [PASS] summary 0 ok / 1 failed
+  [PASS] permanent-tile: status=failed q=1 s=1 charged=0 reason=storage_permanent_error
+  batch elapsed 8.37ms (wall 10ms)
+
+== done: 28 checks passed, 0 failed ==
+
+ALL LIVE SMOKE CHECKS PASSED

@@ -1,0 +1,1756 @@
+== health ==
+{
+    "status": "ok",
+    "service": "tile-drill",
+    "version": "1.0.0",
+    "storage_backend": "inprocess"
+}
+
+== 1) healthy batch (6 tiles) ==
+{
+    "batch_id": "afe568a8fcea",
+    "created_at": 1796662052.5031614,
+    "elapsed_ms": 43.0,
+    "total": 6,
+    "ok": 6,
+    "failed": 0,
+    "batch_concurrency": 6,
+    "storage_concurrency": 4,
+    "slot_full_policy": "wait",
+    "pool_peak_in_use": 4,
+    "pool_in_use_at_return": 0,
+    "config": {
+        "query_timeout_ms": 1500.0,
+        "storage_timeout_ms": 1200.0,
+        "deadline_ms": 8000.0,
+        "retry_quota": 3,
+        "storage_concurrency": 4,
+        "batch_concurrency": 6,
+        "slot_full_policy": "wait",
+        "slot_wait_ms": 2000.0,
+        "seed": null,
+        "query_fault": {
+            "delay_ms": 0.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "storage_fault": {
+            "delay_ms": 20.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "tile_faults": {}
+    },
+    "results": [
+        {
+            "tile_id": "10/843/408",
+            "tile": {
+                "z": 10,
+                "x": 843,
+                "y": 408,
+                "key": "10/843/408"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 10/843/408 \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 3,
+            "quota_charged": 0,
+            "quota_remaining": 3,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 22.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "10/843/408",
+                "etag": "1dbadf681b66f14f9143",
+                "sha256": "1dbadf681b66f14f9143a7481ee33214f45141a18ee7fad878d84c9bb8b53c52",
+                "bytes": 4456,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 1
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=afe568a8fcea index=0 key=10/843/408 deadline=8000ms quota=3"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 1.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 2.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 1/4\uff09"
+                },
+                {
+                    "t_ms": 2.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 10/843/408\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1200ms"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=10/843/408 etag=1dbadf681b66f14f9143 bytes=4456"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "10/843/409",
+            "tile": {
+                "z": 10,
+                "x": 843,
+                "y": 409,
+                "key": "10/843/409"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 10/843/409 \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 3,
+            "quota_charged": 0,
+            "quota_remaining": 3,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 22.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "10/843/409",
+                "etag": "f4552b356a334d16f1bc",
+                "sha256": "f4552b356a334d16f1bca8f4e0ef27bfa49e1e7f87150bace1dff63fa4a7bb58",
+                "bytes": 3381,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 1
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=afe568a8fcea index=1 key=10/843/409 deadline=8000ms quota=3"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 1.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 2.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 2/4\uff09"
+                },
+                {
+                    "t_ms": 2.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 10/843/409\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1200ms"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=10/843/409 etag=f4552b356a334d16f1bc bytes=3381"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "10/844/408",
+            "tile": {
+                "z": 10,
+                "x": 844,
+                "y": 408,
+                "key": "10/844/408"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 10/844/408 \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 3,
+            "quota_charged": 0,
+            "quota_remaining": 3,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 21.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "10/844/408",
+                "etag": "af79ef319771fa2a5fca",
+                "sha256": "af79ef319771fa2a5fcae4a262ef97338474cd76d18930a8f9fdec86ca3660ee",
+                "bytes": 4401,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 1
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=afe568a8fcea index=2 key=10/844/408 deadline=8000ms quota=3"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 1.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 3/4\uff09"
+                },
+                {
+                    "t_ms": 1.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 10/844/408\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1200ms"
+                },
+                {
+                    "t_ms": 21.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=10/844/408 etag=af79ef319771fa2a5fca bytes=4401"
+                },
+                {
+                    "t_ms": 21.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "11/1618/822",
+            "tile": {
+                "z": 11,
+                "x": 1618,
+                "y": 822,
+                "key": "11/1618/822"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 11/1618/822 \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 3,
+            "quota_charged": 0,
+            "quota_remaining": 3,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 22.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "11/1618/822",
+                "etag": "254168cdf2cb2681a626",
+                "sha256": "254168cdf2cb2681a626f18da309fb65228e20388c7f3b893ac116e40d2cbf46",
+                "bytes": 2765,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 1
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=afe568a8fcea index=3 key=11/1618/822 deadline=8000ms quota=3"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 1.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 4/4\uff09"
+                },
+                {
+                    "t_ms": 1.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 11/1618/822\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1200ms"
+                },
+                {
+                    "t_ms": 21.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=11/1618/822 etag=254168cdf2cb2681a626 bytes=2765"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "11/1619/822",
+            "tile": {
+                "z": 11,
+                "x": 1619,
+                "y": 822,
+                "key": "11/1619/822"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 11/1619/822 \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 3,
+            "quota_charged": 0,
+            "quota_remaining": 3,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 42.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "11/1619/822",
+                "etag": "cd24ff9672d489254cdd",
+                "sha256": "cd24ff9672d489254cdde2ea57868a4e90b1825865983bed7afddff31ce9ed4d",
+                "bytes": 4502,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 1
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=afe568a8fcea index=4 key=11/1619/822 deadline=8000ms quota=3"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 1/4\uff09"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 11/1619/822\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1200ms"
+                },
+                {
+                    "t_ms": 42.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=11/1619/822 etag=cd24ff9672d489254cdd bytes=4502"
+                },
+                {
+                    "t_ms": 42.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "12/3237/1645",
+            "tile": {
+                "z": 12,
+                "x": 3237,
+                "y": 1645,
+                "key": "12/3237/1645"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 12/3237/1645 \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 3,
+            "quota_charged": 0,
+            "quota_remaining": 3,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 42.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "12/3237/1645",
+                "etag": "b9dbb8c83cecccd120d1",
+                "sha256": "b9dbb8c83cecccd120d1635d64db525e4b478625d40e4943b1bada9a2acb550c",
+                "bytes": 2760,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 1
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=afe568a8fcea index=5 key=12/3237/1645 deadline=8000ms quota=3"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 1.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 2/4\uff09"
+                },
+                {
+                    "t_ms": 22.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 12/3237/1645\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1200ms"
+                },
+                {
+                    "t_ms": 42.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=12/3237/1645 etag=b9dbb8c83cecccd120d1 bytes=2760"
+                },
+                {
+                    "t_ms": 42.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        }
+    ]
+}
+
+== 2) shared quota = 2: query + storage each fail once then recover ==
+{
+    "batch_id": "ab8ec9ef8dbe",
+    "created_at": 1796662052.563346,
+    "elapsed_ms": 41.37,
+    "total": 1,
+    "ok": 1,
+    "failed": 0,
+    "batch_concurrency": 16,
+    "storage_concurrency": 4,
+    "slot_full_policy": "wait",
+    "pool_peak_in_use": 1,
+    "pool_in_use_at_return": 0,
+    "config": {
+        "query_timeout_ms": 1000.0,
+        "storage_timeout_ms": 1000.0,
+        "deadline_ms": 8000.0,
+        "retry_quota": 2,
+        "storage_concurrency": 4,
+        "batch_concurrency": 16,
+        "slot_full_policy": "wait",
+        "slot_wait_ms": 2000.0,
+        "seed": null,
+        "query_fault": {
+            "delay_ms": 10.0,
+            "jitter_ms": 0.0,
+            "fail_times": 1,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "storage_fault": {
+            "delay_ms": 10.0,
+            "jitter_ms": 0.0,
+            "fail_times": 1,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "tile_faults": {}
+    },
+    "results": [
+        {
+            "tile_id": "shared-split",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "shared-split"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 shared-split \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 2,
+            "storage_attempts": 2,
+            "quota_limit": 2,
+            "quota_charged": 2,
+            "quota_remaining": 0,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 41.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "shared-split",
+                "etag": "8307d05511d5233c2bdc",
+                "sha256": "8307d05511d5233c2bdc536514353b6824e934f1f86684b9e0a3c41dde2f0a1b",
+                "bytes": 597,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 2
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=ab8ec9ef8dbe index=0 key=shared-split deadline=8000ms quota=2"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1000ms"
+                },
+                {
+                    "t_ms": 10.0,
+                    "phase": "query",
+                    "kind": "attempt_error",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "query_transient_error: [query-service] transient error: injected simulated fault (attempt 1/1)"
+                },
+                {
+                    "t_ms": 10.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 2,
+                    "charged": 1,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\uff08\u6263\u5171\u4eab\u989d\u5ea6 1\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1000ms"
+                },
+                {
+                    "t_ms": 21.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 21.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 1/4\uff09"
+                },
+                {
+                    "t_ms": 21.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 shared-split\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1000ms"
+                },
+                {
+                    "t_ms": 31.0,
+                    "phase": "storage",
+                    "kind": "attempt_error",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "storage_transient_error: [object-storage] transient error: injected simulated fault (attempt 1/1)"
+                },
+                {
+                    "t_ms": 31.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 1/4\uff09"
+                },
+                {
+                    "t_ms": 31.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 2,
+                    "charged": 1,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 2 \u6b21\u8bfb\u53d6 shared-split\uff08\u6263\u5171\u4eab\u989d\u5ea6 1\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1000ms"
+                },
+                {
+                    "t_ms": 41.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=shared-split etag=8307d05511d5233c2bdc bytes=597"
+                },
+                {
+                    "t_ms": 41.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=2 storage_attempts=2 quota_charged=2"
+                }
+            ]
+        }
+    ]
+}
+
+== 3) shared quota = 1: query retry spends the only token; storage cannot retry ==
+{
+    "batch_id": "def62ce010a6",
+    "created_at": 1796662052.6104856,
+    "elapsed_ms": 30.91,
+    "total": 1,
+    "ok": 0,
+    "failed": 1,
+    "batch_concurrency": 16,
+    "storage_concurrency": 4,
+    "slot_full_policy": "wait",
+    "pool_peak_in_use": 1,
+    "pool_in_use_at_return": 0,
+    "config": {
+        "query_timeout_ms": 1000.0,
+        "storage_timeout_ms": 1000.0,
+        "deadline_ms": 8000.0,
+        "retry_quota": 1,
+        "storage_concurrency": 4,
+        "batch_concurrency": 16,
+        "slot_full_policy": "wait",
+        "slot_wait_ms": 2000.0,
+        "seed": null,
+        "query_fault": {
+            "delay_ms": 10.0,
+            "jitter_ms": 0.0,
+            "fail_times": 1,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "storage_fault": {
+            "delay_ms": 10.0,
+            "jitter_ms": 0.0,
+            "fail_times": 1,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "tile_faults": {}
+    },
+    "results": [
+        {
+            "tile_id": "shared-starved",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "shared-starved"
+            },
+            "status": "failed",
+            "reason": "retry_quota_exhausted",
+            "failed_layer": "storage",
+            "message": "\u5bf9\u8c61\u5b58\u50a8\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\u5c5e\u4e8e\u91cd\u8bd5\uff0c\u4f46\u540c\u4e00\u7b14\u8bf7\u6c42\u7684\u5171\u4eab\u91cd\u8bd5\u989d\u5ea6\uff081\uff09\u5df2\u88ab\u4e24\u5c42\u6b64\u524d\u7684\u91cd\u8bd5\u6263\u5b8c\uff1b\u6700\u540e\u4e00\u6b21\u5c42\u9519\u8bef\u4e3a storage_transient_error",
+            "query_attempts": 2,
+            "storage_attempts": 1,
+            "quota_limit": 1,
+            "quota_charged": 1,
+            "quota_remaining": 0,
+            "retry_blocked_reason": "retry_quota_exhausted",
+            "elapsed_ms": 30.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": null,
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=def62ce010a6 index=0 key=shared-starved deadline=8000ms quota=1"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1000ms"
+                },
+                {
+                    "t_ms": 10.0,
+                    "phase": "query",
+                    "kind": "attempt_error",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "query_transient_error: [query-service] transient error: injected simulated fault (attempt 1/1)"
+                },
+                {
+                    "t_ms": 10.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 2,
+                    "charged": 1,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\uff08\u6263\u5171\u4eab\u989d\u5ea6 1\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1000ms"
+                },
+                {
+                    "t_ms": 20.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 20.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 1/4\uff09"
+                },
+                {
+                    "t_ms": 20.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 shared-starved\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1000ms"
+                },
+                {
+                    "t_ms": 30.0,
+                    "phase": "storage",
+                    "kind": "attempt_error",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "storage_transient_error: [object-storage] transient error: injected simulated fault (attempt 1/1)"
+                },
+                {
+                    "t_ms": 30.0,
+                    "phase": "quota",
+                    "kind": "retry_denied",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\u9700\u8981\u5171\u4eab\u989d\u5ea6\uff0c\u4f46\u4f59\u989d\u4e3a 0\uff08\u5df2\u6263 1/1\uff09"
+                },
+                {
+                    "t_ms": 30.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=failed reason=retry_quota_exhausted query_attempts=2 storage_attempts=1 quota_charged=1"
+                }
+            ]
+        }
+    ]
+}
+
+== 4) late storage response: 600ms delay vs 120ms storage timeout ==
+{
+    "batch_id": "6b588cefc2ab",
+    "created_at": 1796662052.7477186,
+    "elapsed_ms": 120.82,
+    "total": 1,
+    "ok": 0,
+    "failed": 1,
+    "batch_concurrency": 16,
+    "storage_concurrency": 1,
+    "slot_full_policy": "wait",
+    "pool_peak_in_use": 1,
+    "pool_in_use_at_return": 1,
+    "config": {
+        "query_timeout_ms": 500.0,
+        "storage_timeout_ms": 120.0,
+        "deadline_ms": 3000.0,
+        "retry_quota": 0,
+        "storage_concurrency": 1,
+        "batch_concurrency": 16,
+        "slot_full_policy": "wait",
+        "slot_wait_ms": 500.0,
+        "seed": null,
+        "query_fault": {
+            "delay_ms": 0.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "storage_fault": {
+            "delay_ms": 600.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "tile_faults": {}
+    },
+    "results": [
+        {
+            "tile_id": "late-storage",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "late-storage"
+            },
+            "status": "failed",
+            "reason": "storage_timeout",
+            "failed_layer": "storage",
+            "message": "\u5171\u4eab\u91cd\u8bd5\u989d\u5ea6\u4e3a 0\uff0c\u5bf9\u8c61\u5b58\u50a8\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\uff08\u91cd\u8bd5\uff09\u4e0d\u88ab\u5141\u8bb8\uff1b\u6700\u540e\u4e00\u6b21\u5c1d\u8bd5\u539f\u56e0\uff1astorage_timeout",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 0,
+            "quota_charged": 0,
+            "quota_remaining": 0,
+            "retry_blocked_reason": "retry_quota_exhausted",
+            "elapsed_ms": 121.0,
+            "deadline_ms": 3000.0,
+            "late_responses": 0,
+            "tile_data": null,
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=6b588cefc2ab index=0 key=late-storage deadline=3000ms quota=0"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 1/1\uff09"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 late-storage\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 120ms"
+                },
+                {
+                    "t_ms": 121.0,
+                    "phase": "storage",
+                    "kind": "attempt_timeout",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u5728 120ms \u5185\u672a\u5e94\u7b54\uff1b\u8c03\u7528\u7ee7\u7eed\u5728\u540e\u53f0\u6267\u884c\uff0c\u540d\u989d\u4fdd\u7559\u5230\u8c03\u7528\u771f\u6b63\u7ed3\u675f\u624d\u5f52\u8fd8"
+                },
+                {
+                    "t_ms": 121.0,
+                    "phase": "quota",
+                    "kind": "retry_denied",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\u9700\u8981\u5171\u4eab\u989d\u5ea6\uff0c\u4f46\u4f59\u989d\u4e3a 0\uff08\u5df2\u6263 0/0\uff09"
+                },
+                {
+                    "t_ms": 121.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=failed reason=storage_timeout query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        }
+    ]
+}
+   (waiting 1s for the late call to truly end, then reading metrics...)
+{
+    "batches": 4,
+    "tiles_total": 9,
+    "tiles_ok": 7,
+    "tiles_failed": 2,
+    "query_dispatches": 11,
+    "storage_dispatches": 10,
+    "quota_charged": 3,
+    "late_query_responses": 0,
+    "late_storage_responses": 1,
+    "storage_slots_in_use": 0,
+    "storage_slot_peak": 4,
+    "storage_slot_acquired": 10,
+    "storage_slot_released": 10,
+    "storage_slot_rejected": 0,
+    "storage_slot_wait_timeouts": 0,
+    "recent_late_events": [
+        {
+            "t_ms": 600.0,
+            "phase": "storage",
+            "kind": "late_response",
+            "attempt": 1,
+            "charged": 0,
+            "detail": "\u5b58\u50a8\u7b2c 1 \u6b21\u8c03\u7528\u5b9e\u9645\u7ed3\u675f\uff08\u6700\u7ec8\u72b6\u6001 ok\uff09\uff0c\u540d\u989d\u5df2\u5f52\u8fd8\uff1b\u8fdf\u5230\u5e94\u7b54\u4e0d\u6539\u5df2\u5b9a\u7ed3\u679c"
+        }
+    ]
+}
+
+== 5) storage cap=1 + congest: 4 concurrent slow tiles ==
+{
+    "batch_id": "9693695ea56d",
+    "created_at": 1796662054.0584466,
+    "elapsed_ms": 250.7,
+    "total": 4,
+    "ok": 1,
+    "failed": 3,
+    "batch_concurrency": 4,
+    "storage_concurrency": 1,
+    "slot_full_policy": "congest",
+    "pool_peak_in_use": 1,
+    "pool_in_use_at_return": 0,
+    "config": {
+        "query_timeout_ms": 1500.0,
+        "storage_timeout_ms": 2000.0,
+        "deadline_ms": 8000.0,
+        "retry_quota": 0,
+        "storage_concurrency": 1,
+        "batch_concurrency": 4,
+        "slot_full_policy": "congest",
+        "slot_wait_ms": 0.0,
+        "seed": null,
+        "query_fault": {
+            "delay_ms": 0.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "storage_fault": {
+            "delay_ms": 250.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "tile_faults": {}
+    },
+    "results": [
+        {
+            "tile_id": "congest-1",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "congest-1"
+            },
+            "status": "ok",
+            "reason": null,
+            "failed_layer": null,
+            "message": "\u74e6\u7247 congest-1 \u67e5\u8be2\u6210\u529f",
+            "query_attempts": 1,
+            "storage_attempts": 1,
+            "quota_limit": 0,
+            "quota_charged": 0,
+            "quota_remaining": 0,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 251.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": {
+                "layer": "object-storage",
+                "backend": "inprocess",
+                "bucket": "tile-drill-bucket",
+                "key": "congest-1",
+                "etag": "9a2cf9580ee16294a111",
+                "sha256": "9a2cf9580ee16294a111c0be384f9dd5c0aa0a7b9f65460517a7d367ee832e1b",
+                "bytes": 2904,
+                "content_type": "application/vnd.mapbox-vector-tile",
+                "attempt": 1
+            },
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=9693695ea56d index=0 key=congest-1 deadline=8000ms quota=0"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "storage",
+                    "kind": "slot_acquire",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5df2\u53d6\u5f97\u5b58\u50a8\u540d\u989d\uff08\u5360\u7528 1/1\uff09"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "storage",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5bf9\u8c61\u5b58\u50a8\u7b2c 1 \u6b21\u8bfb\u53d6 congest-1\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 2000ms"
+                },
+                {
+                    "t_ms": 251.0,
+                    "phase": "storage",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u5b58\u50a8\u8bfb\u53d6\u6210\u529f key=congest-1 etag=9a2cf9580ee16294a111 bytes=2904"
+                },
+                {
+                    "t_ms": 251.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=ok reason=- query_attempts=1 storage_attempts=1 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "congest-2",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "congest-2"
+            },
+            "status": "failed",
+            "reason": "storage_congested",
+            "failed_layer": "storage",
+            "message": "\u5b58\u50a8\u5e76\u53d1\u540d\u989d\u6682\u6ee1\uff08\u4e0a\u9650 1\uff09\uff0c\u6309 congest \u7b56\u7565\u7acb\u5373\u62a5\u62e5\u585e\uff1b\u672c\u6b21\u672a\u53d1\u51fa\u5b58\u50a8\u8c03\u7528",
+            "query_attempts": 1,
+            "storage_attempts": 0,
+            "quota_limit": 0,
+            "quota_charged": 0,
+            "quota_remaining": 0,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 0.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": null,
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=9693695ea56d index=1 key=congest-2 deadline=8000ms quota=0"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "storage",
+                    "kind": "slot_congested",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "storage concurrency cap 1 reached; slot_full_policy=congest"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=failed reason=storage_congested query_attempts=1 storage_attempts=0 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "congest-3",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "congest-3"
+            },
+            "status": "failed",
+            "reason": "storage_congested",
+            "failed_layer": "storage",
+            "message": "\u5b58\u50a8\u5e76\u53d1\u540d\u989d\u6682\u6ee1\uff08\u4e0a\u9650 1\uff09\uff0c\u6309 congest \u7b56\u7565\u7acb\u5373\u62a5\u62e5\u585e\uff1b\u672c\u6b21\u672a\u53d1\u51fa\u5b58\u50a8\u8c03\u7528",
+            "query_attempts": 1,
+            "storage_attempts": 0,
+            "quota_limit": 0,
+            "quota_charged": 0,
+            "quota_remaining": 0,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 0.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": null,
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=9693695ea56d index=2 key=congest-3 deadline=8000ms quota=0"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "storage",
+                    "kind": "slot_congested",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "storage concurrency cap 1 reached; slot_full_policy=congest"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=failed reason=storage_congested query_attempts=1 storage_attempts=0 quota_charged=0"
+                }
+            ]
+        },
+        {
+            "tile_id": "congest-4",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "congest-4"
+            },
+            "status": "failed",
+            "reason": "storage_congested",
+            "failed_layer": "storage",
+            "message": "\u5b58\u50a8\u5e76\u53d1\u540d\u989d\u6682\u6ee1\uff08\u4e0a\u9650 1\uff09\uff0c\u6309 congest \u7b56\u7565\u7acb\u5373\u62a5\u62e5\u585e\uff1b\u672c\u6b21\u672a\u53d1\u51fa\u5b58\u50a8\u8c03\u7528",
+            "query_attempts": 1,
+            "storage_attempts": 0,
+            "quota_limit": 0,
+            "quota_charged": 0,
+            "quota_remaining": 0,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 0.0,
+            "deadline_ms": 8000.0,
+            "late_responses": 0,
+            "tile_data": null,
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=9693695ea56d index=3 key=congest-4 deadline=8000ms quota=0"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 1500ms"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "attempt_ok",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u5e94\u7b54\u6210\u529f\uff0c\u8fdb\u5165\u5bf9\u8c61\u5b58\u50a8\u8bfb\u53d6\u9636\u6bb5"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "storage",
+                    "kind": "slot_congested",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "storage concurrency cap 1 reached; slot_full_policy=congest"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=failed reason=storage_congested query_attempts=1 storage_attempts=0 quota_charged=0"
+                }
+            ]
+        }
+    ]
+}
+
+== 6) deadline cutoff: 150/500ms total, slow query layer ==
+{
+    "batch_id": "13b4a17fd1a4",
+    "created_at": 1796662054.575774,
+    "elapsed_ms": 499.29,
+    "total": 1,
+    "ok": 0,
+    "failed": 1,
+    "batch_concurrency": 16,
+    "storage_concurrency": 4,
+    "slot_full_policy": "wait",
+    "pool_peak_in_use": 0,
+    "pool_in_use_at_return": 0,
+    "config": {
+        "query_timeout_ms": 100.0,
+        "storage_timeout_ms": 400.0,
+        "deadline_ms": 500.0,
+        "retry_quota": 5,
+        "storage_concurrency": 4,
+        "batch_concurrency": 16,
+        "slot_full_policy": "wait",
+        "slot_wait_ms": 2000.0,
+        "seed": null,
+        "query_fault": {
+            "delay_ms": 400.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "storage_fault": {
+            "delay_ms": 0.0,
+            "jitter_ms": 0.0,
+            "fail_times": 0,
+            "fail_kind": "transient",
+            "fail_delay_ms": null,
+            "error_status": 503,
+            "error_message": "injected simulated fault",
+            "sequence": []
+        },
+        "tile_faults": {}
+    },
+    "results": [
+        {
+            "tile_id": "deadline-cut",
+            "tile": {
+                "z": null,
+                "x": null,
+                "y": null,
+                "key": "deadline-cut"
+            },
+            "status": "failed",
+            "reason": "deadline_exceeded",
+            "failed_layer": "query",
+            "message": "\u5355\u7b14\u603b\u65f6\u9650 500ms \u5df2\u5230\uff0c\u67e5\u8be2\u5c42\u4e0d\u518d\u53d1\u51fa\u65b0\u8c03\u7528",
+            "query_attempts": 5,
+            "storage_attempts": 0,
+            "quota_limit": 5,
+            "quota_charged": 4,
+            "quota_remaining": 1,
+            "retry_blocked_reason": null,
+            "elapsed_ms": 500.0,
+            "deadline_ms": 500.0,
+            "late_responses": 1,
+            "tile_data": null,
+            "events": [
+                {
+                    "t_ms": 0.0,
+                    "phase": "system",
+                    "kind": "batch_start",
+                    "attempt": null,
+                    "charged": 0,
+                    "detail": "batch=13b4a17fd1a4 index=0 key=deadline-cut deadline=500ms quota=5"
+                },
+                {
+                    "t_ms": 0.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 1 \u6b21\u53d1\u51fa\uff08\u9996\u6b21\uff0c\u4e0d\u6263\u989d\u5ea6\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 100ms"
+                },
+                {
+                    "t_ms": 102.0,
+                    "phase": "query",
+                    "kind": "attempt_timeout",
+                    "attempt": 1,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u5c42\u5728 100ms \u5185\u672a\u5e94\u7b54\uff0c\u8c03\u7528\u672a\u88ab\u53d6\u6d88\uff1b\u5176\u771f\u5b9e\u7ed3\u675f\u53ea\u8bb0\u4e3a\u8fdf\u5230\u5e94\u7b54"
+                },
+                {
+                    "t_ms": 102.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 2,
+                    "charged": 1,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\uff08\u6263\u5171\u4eab\u989d\u5ea6 1\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 100ms"
+                },
+                {
+                    "t_ms": 202.0,
+                    "phase": "query",
+                    "kind": "attempt_timeout",
+                    "attempt": 2,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u5c42\u5728 100ms \u5185\u672a\u5e94\u7b54\uff0c\u8c03\u7528\u672a\u88ab\u53d6\u6d88\uff1b\u5176\u771f\u5b9e\u7ed3\u675f\u53ea\u8bb0\u4e3a\u8fdf\u5230\u5e94\u7b54"
+                },
+                {
+                    "t_ms": 202.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 3,
+                    "charged": 1,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 3 \u6b21\u53d1\u51fa\uff08\u6263\u5171\u4eab\u989d\u5ea6 1\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 100ms"
+                },
+                {
+                    "t_ms": 302.0,
+                    "phase": "query",
+                    "kind": "attempt_timeout",
+                    "attempt": 3,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u5c42\u5728 100ms \u5185\u672a\u5e94\u7b54\uff0c\u8c03\u7528\u672a\u88ab\u53d6\u6d88\uff1b\u5176\u771f\u5b9e\u7ed3\u675f\u53ea\u8bb0\u4e3a\u8fdf\u5230\u5e94\u7b54"
+                },
+                {
+                    "t_ms": 302.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 4,
+                    "charged": 1,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 4 \u6b21\u53d1\u51fa\uff08\u6263\u5171\u4eab\u989d\u5ea6 1\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 100ms"
+                },
+                {
+                    "t_ms": 402.0,
+                    "phase": "query",
+                    "kind": "attempt_timeout",
+                    "attempt": 4,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u5c42\u5728 100ms \u5185\u672a\u5e94\u7b54\uff0c\u8c03\u7528\u672a\u88ab\u53d6\u6d88\uff1b\u5176\u771f\u5b9e\u7ed3\u675f\u53ea\u8bb0\u4e3a\u8fdf\u5230\u5e94\u7b54"
+                },
+                {
+                    "t_ms": 402.0,
+                    "phase": "query",
+                    "kind": "dispatch",
+                    "attempt": 5,
+                    "charged": 1,
+                    "detail": "\u67e5\u8be2\u670d\u52a1\u5c42\u7b2c 5 \u6b21\u53d1\u51fa\uff08\u6263\u5171\u4eab\u989d\u5ea6 1\uff09\uff1b\u672c\u5c42\u8d85\u65f6\u4e0a\u9650 100ms"
+                },
+                {
+                    "t_ms": 500.0,
+                    "phase": "query",
+                    "kind": "attempt_timeout",
+                    "attempt": 5,
+                    "charged": 0,
+                    "detail": "\u67e5\u8be2\u5c42\u5728 98ms \u5185\u672a\u5e94\u7b54\uff0c\u8c03\u7528\u672a\u88ab\u53d6\u6d88\uff1b\u5176\u771f\u5b9e\u7ed3\u675f\u53ea\u8bb0\u4e3a\u8fdf\u5230\u5e94\u7b54"
+                },
+                {
+                    "t_ms": 500.0,
+                    "phase": "gate",
+                    "kind": "deadline_reached",
+                    "attempt": 5,
+                    "charged": 0,
+                    "detail": "\u5355\u7b14\u603b\u65f6\u9650\u5df2\u5230\uff0c\u67e5\u8be2\u5c42\u5faa\u73af\u505c\u6b62\uff0c\u4e0d\u518d\u53d1\u51fa\u65b0\u8c03\u7528"
+                },
+                {
+                    "t_ms": 500.0,
+                    "phase": "system",
+                    "kind": "finalize",
+                    "attempt": 5,
+                    "charged": 0,
+                    "detail": "\u7ed3\u679c=failed reason=deadline_exceeded query_attempts=5 storage_attempts=0 quota_charged=4"
+                }
+            ]
+        }
+    ]
+}
+
+== history / metrics ==
+{
+    "batches": [
+        {
+            "batch_id": "13b4a17fd1a4",
+            "created_at": 1796662054.575774,
+            "elapsed_ms": 499.29,
+            "total": 1,
+            "ok": 0,
+            "failed": 1,
+            "storage_concurrency": 4,
+            "slot_full_policy": "wait",
+            "pool_peak_in_use": 0
+        },
+        {
+            "batch_id": "9693695ea56d",
+            "created_at": 1796662054.0584466,
+            "elapsed_ms": 250.7,
+            "total": 4,
+            "ok": 1,
+            "failed": 3,
+            "storage_concurrency": 1,
+            "slot_full_policy": "congest",
+            "pool_peak_in_use": 1
+        },
+        {
+            "batch_id": "6b588cefc2ab",
+            "created_at": 1796662052.7477186,
+            "elapsed_ms": 120.82,
+            "total": 1,
+            "ok": 0,
+            "failed": 1,
+            "storage_concurrency": 1,
+            "slot_full_policy": "wait",
+            "pool_peak_in_use": 1
+        },
+        {
+            "batch_id": "def62ce010a6",
+            "created_at": 1796662052.6104856,
+            "elapsed_ms": 30.91,
+            "total": 1,
+            "ok": 0,
+            "failed": 1,
+            "storage_concurrency": 4,
+            "slot_full_policy": "wait",
+            "pool_peak_in_use": 1
+        },
+        {
+            "batch_id": "ab8ec9ef8dbe",
+            "created_at": 1796662052.563346,
+            "elapsed_ms": 41.37,
+            "total": 1,
+            "ok": 1,
+            "failed": 0,
+            "storage_concurrency": 4,
+            "slot_full_policy": "wait",
+            "pool_peak_in_use": 1
+        },
+        {
+            "batch_id": "afe568a8fcea",
+            "created_at": 1796662052.5031614,
+            "elapsed_ms": 43.0,
+            "total": 6,
+            "ok": 6,
+            "failed": 0,
+            "storage_concurrency": 4,
+            "slot_full_policy": "wait",
+            "pool_peak_in_use": 4
+        }
+    ]
+}
+{
+    "quota_rule": "\u540c\u4e00\u7b14\u74e6\u7247\u8bf7\u6c42\u53ea\u6709\u4e00\u4efd\u5171\u4eab\u91cd\u8bd5\u989d\u5ea6 retry_quota\uff1a\u67e5\u8be2\u5c42\u4e0e\u5b58\u50a8\u5c42\u5404\u81ea\u7684\u9996\u6b21\u53d1\u51fa\u4e0d\u6263\u989d\u5ea6\uff1b\u4efb\u4e00\u5c42\u4ece\u7b2c 2 \u6b21\u53d1\u51fa\u8d77\uff0c\u6bcf\u6b21\u90fd\u4ece\u8fd9\u540c\u4e00\u4efd\u989d\u5ea6\u6263 1\u3002\u989d\u5ea6\u4e0d\u8db3\u65f6\u4e0d\u518d\u53d1\u51fa\u65b0\u8c03\u7528\uff0c\u8be5\u7b14\u4ee5 retry_quota_exhausted \u7ed3\u675f\u3002",
+    "reason_catalog": [
+        {
+            "reason": "ok",
+            "meaning": "\u81f3\u5c11\u6709\u4e00\u5c42\u5728\u989d\u5ea6/\u65f6\u9650\u5185\u6210\u529f\u8fd4\u56de\u74e6\u7247"
+        },
+        {
+            "reason": "query_timeout",
+            "meaning": "\u67e5\u8be2\u670d\u52a1\u5c42\u5355\u6b21\u5c1d\u8bd5\u8d85\u8fc7 query_timeout_ms"
+        },
+        {
+            "reason": "query_transient_error",
+            "meaning": "\u67e5\u8be2\u670d\u52a1\u5c42\u8fd4\u56de\u4e34\u65f6\u9519\u8bef\uff08\u53ef\u91cd\u8bd5\uff09"
+        },
+        {
+            "reason": "query_permanent_error",
+            "meaning": "\u67e5\u8be2\u670d\u52a1\u5c42\u8fd4\u56de\u4e0d\u53ef\u91cd\u8bd5\u9519\u8bef\uff0c\u7acb\u5373\u7ec8\u6b62"
+        },
+        {
+            "reason": "storage_timeout",
+            "meaning": "\u5bf9\u8c61\u5b58\u50a8\u5355\u6b21\u8bfb\u53d6\u8d85\u8fc7 storage_timeout_ms"
+        },
+        {
+            "reason": "storage_transient_error",
+            "meaning": "\u5bf9\u8c61\u5b58\u50a8\u8fd4\u56de\u4e34\u65f6\u9519\u8bef\uff08\u53ef\u91cd\u8bd5\uff09"
+        },
+        {
+            "reason": "storage_permanent_error",
+            "meaning": "\u5bf9\u8c61\u5b58\u50a8\u8fd4\u56de\u4e0d\u53ef\u91cd\u8bd5\u9519\u8bef\uff0c\u7acb\u5373\u7ec8\u6b62"
+        },
+        {
+            "reason": "retry_quota_exhausted",
+            "meaning": "\u4efb\u4e00\u5c42\u7b2c 2 \u6b21\u53d1\u51fa\u65f6\u5171\u4eab\u91cd\u8bd5\u989d\u5ea6\u5df2\u6263\u5b8c"
+        },
+        {
+            "reason": "deadline_exceeded",
+            "meaning": "\u5355\u7b14\u603b\u65f6\u9650 deadline_ms \u5df2\u5230\uff0c\u4e0d\u518d\u53d1\u51fa\u65b0\u8c03\u7528"
+        },
+        {
+            "reason": "storage_congested",
+            "meaning": "\u5b58\u50a8\u540d\u989d\u6682\u6ee1\u4e14\u7b56\u7565\u4e3a congest\uff0c\u7acb\u5373\u62a5\u62e5\u585e"
+        },
+        {
+            "reason": "storage_slot_wait_timeout",
+            "meaning": "\u5b58\u50a8\u540d\u989d\u6682\u6ee1\uff0c\u5728 slot_wait_ms \u5185\u7b49\u5f85\u672a\u679c"
+        }
+    ],
+    "defaults": {
+        "query_timeout_ms": 1500,
+        "storage_timeout_ms": 1200,
+        "deadline_ms": 8000,
+        "retry_quota": 3,
+        "storage_concurrency": 4,
+        "concurrency": 16,
+        "slot_full_policy": "wait",
+        "slot_wait_ms": 2000
+    },
+    "fault_script_fields": [
+        "delay_ms",
+        "jitter_ms",
+        "fail_times",
+        "fail_kind",
+        "fail_delay_ms",
+        "error_status",
+        "error_message",
+        "sequence"
+    ]
+}

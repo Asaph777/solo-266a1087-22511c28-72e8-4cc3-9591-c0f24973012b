@@ -1,0 +1,7 @@
+# Runtime dependencies (versions verified in the build/self-test environment).
+fastapi==0.165.2
+starlette==1.10.0
+pydantic==2.14.4
+uvicorn[standard]==0.56.0
+httpx==0.29.0
+anyio==4.16.0
